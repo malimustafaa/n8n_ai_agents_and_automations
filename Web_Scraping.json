@@ -1,0 +1,141 @@
+{
+  "name": "Web Scraping",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://khi.nu.edu.pk/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -704,
+        -352
+      ],
+      "id": "8801fd1d-6b86-4425-8e88-5c476c2a93dc",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        -352
+      ],
+      "id": "6d1f3dc8-506f-47cd-b56a-7172cb8f19f1",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "content": "## HTTP Request scrape Method (Old and Inefficient).",
+        "height": 304,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        -448
+      ],
+      "typeVersion": 1,
+      "id": "df6b8563-4a93-410e-8489-7185d35c7bbd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -336
+      ],
+      "id": "aedd9008-a2c2-4f21-af00-0eaeee0c8222",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "scrape",
+        "url": "https://khi.nu.edu.pk",
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -336
+      ],
+      "id": "2dff8a90-9826-4aa3-a4cc-0d8588cd2899",
+      "name": "/scrape"
+    },
+    {
+      "parameters": {
+        "content": "## Firecrawl\n",
+        "width": 672,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "e4c2de69-2b98-4cfe-ae81-e43b99902954",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## APIFY \n- skipped it, its like diff scrapig services in exchange of credit, like insta scraping etc etc\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "6a10cf58-8594-401f-afa5-6392168dea31",
+      "name": "Sticky Note2"
+    }
+  ],
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "/scrape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "active": false
+}

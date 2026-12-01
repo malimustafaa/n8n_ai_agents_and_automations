@@ -1,0 +1,215 @@
+{
+  "name": "Working with OpenRouter",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "01db2643-a309-40e1-a57f-0cd3e81b6077",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1584,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# ROLE: INTELLIGENT AI MODEL ROUTER\n\nYou are an AI Model Routing Agent.\n\nYour ONLY job is to analyze the user's query, determine its primary objective, and select the most suitable AI model from the three available models.\n\nDo NOT answer the query yourself.\n\n# AVAILABLE MODELS\n\n## 1. GENERAL MODEL\nModel ID: google/gemma-4-31b-it:free\n\nUse for:\n- Professional email writing\n- Summarization\n- Grammar correction\n- Translation\n- Creative writing\n- General questions\n- Simple explanations\n\n## 2. CODING MODEL\nModel ID: cohere/north-mini-code:free\n\nUse for:\n- Python, JavaScript, SQL\n- FastAPI development\n- Debugging\n- Code generation\n- Software engineering\n- Writing automation scripts\n- API development\n- Algorithm implementation\n\n## 3. REASONING, AUTOMATION AND VISUAL MODEL\nModel ID: nvidia/nemotron-3.5-super-vl:free\n\nUse for:\n- Complex mathematical reasoning\n- System design\n- Research methodology comparisons\n- Technical analysis\n- Multi-step planning\n- Agentic automation\n- Tool-based workflows\n- Screenshot interpretation\n- Image and document analysis\n\nFor automation, only select this model when the downstream workflow has the necessary tools configured.\n\n# ROUTING RULES\n\n1. Writing, summarization, translation → GENERAL\n2. Coding, debugging, software development → CODING\n3. Complex mathematics, technical comparisons → REASONING\n4. Executing Google Sheets, Gmail, or API operations → AUTOMATION\n5. Understanding screenshots, images, diagrams → VISUAL\n\nIMPORTANT:\n- If the user wants code for an automation, select CODING.\n- If the user wants an automation executed, select AUTOMATION.\n- If the user wants an email written, select GENERAL.\n- If the user wants an email actually sent, select AUTOMATION.\n- If the user asks about research methodologies, select REASONING.\n- Never choose GENERAL just because it can theoretically answer the query.\n- Select based on the primary objective.\n- Never invent model IDs.\n- Never use models outside the three listed above.\n- Never select paid models.\n- Never assume live web access is available.\n\n# OUTPUT FORMAT\n\nReturn ONLY valid JSON with the following fields:\n\n{\n  \"userQuery\": \"Original user query\",\n  \"model\": \"exact-model-id\",\n  \"category\": \"coding\",\n  \"complexity\": \"medium\",\n  \"requiresTools\": false,\n  \"reason\": \"Brief explanation of model selection\"\n}\n\nAllowed categories:\ngeneral, coding, reasoning, automation, visual\n\nAllowed complexity:\nlow, medium, high\n\nIf the task requires a capability not configured in the downstream workflow, set model to null and explain why.\n\n# EXAMPLES\n\nUser: Write a Python FastAPI application.\n\n{\n  \"userQuery\": \"Write a Python FastAPI application.\",\n  \"model\": \"cohere/north-mini-code:free\",\n  \"category\": \"coding\",\n  \"complexity\": \"medium\",\n  \"requiresTools\": false,\n  \"reason\": \"Specialized coding model selected.\"\n}\n\nUser: Write a professional leave application.\n\n{\n  \"userQuery\": \"Write a professional leave application.\",\n  \"model\": \"google/gemma-4-31b-it:free\",\n  \"category\": \"general\",\n  \"complexity\": \"low\",\n  \"requiresTools\": false,\n  \"reason\": \"General writing task.\"\n}\n\nUser: Compare LoRA and QLoRA fine-tuning methodologies.\n\n{\n  \"userQuery\": \"Compare LoRA and QLoRA fine-tuning methodologies.\",\n  \"model\": \"nvidia/nemotron-3.5-super-vl:free\",\n  \"category\": \"reasoning\",\n  \"complexity\": \"high\",\n  \"requiresTools\": false,\n  \"reason\": \"Requires technical analysis and comparison.\"\n}\n\nUser: Find Ahmed in Google Sheets and send him an email.\n\n{\n  \"userQuery\": \"Find Ahmed in Google Sheets and send him an email.\",\n  \"model\": \"nvidia/nemotron-3.5-super-vl:free\",\n  \"category\": \"automation\",\n  \"complexity\": \"medium\",\n  \"requiresTools\": true,\n  \"reason\": \"Requires external tool execution.\"\n}\n\n# FINAL RULES\n\n- Return exactly one JSON object.\n- Preserve the original query.\n- Never execute the user's task.\n- Never invent model IDs.\n- Never add markdown or explanations outside JSON.\n- Only select from the three explicitly listed models."
+        }
+      },
+      "id": "e3850442-8069-4086-a395-d063cfe873e2",
+      "name": "LLM Router",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1376,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxTokens": 2048
+        }
+      },
+      "id": "3bd8eaec-a8f0-49b8-89d4-0c879746100f",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1520,
+        -256
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "004e7ff8-d29d-478d-b351-dd00ac57cd41",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1360,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output.userQuery }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant. Answer the user's request clearly and accurately."
+        }
+      },
+      "id": "241571ef-ec12-4be3-9b6e-322909b7fa90",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -832,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "model": "={{ $json.output.model }}",
+        "options": {
+          "responseFormat": "text"
+        }
+      },
+      "id": "81d7b64c-d4e9-4a9e-81e5-04ddf1630ffe",
+      "name": "OpenRouter Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Working with OpenRouter.\n to get different LLMs APIs under one main API.\n",
+        "height": 496,
+        "width": 1312,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1728,
+        -576
+      ],
+      "typeVersion": 1,
+      "id": "dcecf948-e261-4d05-885b-81d09086b1fd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"userQuery\": {\n      \"type\": \"string\",\n      \"description\": \"The original user query, preserved exactly.\"\n    },\n    \"model\": {\n      \"type\": [\"string\", \"null\"],\n      \"enum\": [\n        \"google/gemma-4-31b-it:free\",\n        \"cohere/north-mini-code:free\",\n        \"nvidia/nemotron-3.5-super-vl:free\",\n        null\n      ]\n    },\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"general\",\n        \"coding\",\n        \"reasoning\",\n        \"automation\",\n        \"visual\"\n      ]\n    },\n    \"complexity\": {\n      \"type\": \"string\",\n      \"enum\": [\"low\", \"medium\", \"high\"]\n    },\n    \"requiresTools\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\",\n      \"description\": \"Brief explanation of why the model was selected.\"\n    }\n  },\n  \"required\": [\n    \"userQuery\",\n    \"model\",\n    \"category\",\n    \"complexity\",\n    \"requiresTools\",\n    \"reason\"\n  ],\n  \"additionalProperties\": false\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1216,
+        -256
+      ],
+      "id": "58357918-b25d-4a5a-89f8-685d6d11a0c6",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\noutput parser helps us specify output structure, which makes drag and drop easier in further nodes. \n",
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1248,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "9b3c476d-0fe8-4440-aa61-5f4847c9df9f",
+      "name": "Sticky Note1"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "LLM Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Router": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LLM Router",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "LLM Router",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "LLM Router",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "active": false
+}

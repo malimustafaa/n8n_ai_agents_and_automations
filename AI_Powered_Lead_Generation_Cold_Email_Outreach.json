@@ -1,0 +1,398 @@
+{
+  "name": "AI Powered Lead Generation & Cold Email Outreach",
+  "nodes": [
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "kVYdvNOefemtiDXO5",
+          "mode": "list",
+          "cachedResultName": "🎉Leads Scraper ✅ $1/1k Leads ✅ 50K/Run With EMAILS✅Like Apollo (pipelinelabs/lead-scraper-apollo-zoominfo-lusha-ppe)"
+        },
+        "customBody": "={{ $json.output[0].content[0].text }}",
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        -48
+      ],
+      "id": "9e2bb3a7-cc79-4f54-9e9e-f3499e7fd507",
+      "name": "Run an Actor"
+    },
+    {
+      "parameters": {
+        "formTitle": "Lead Generation Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Target Job Roles",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Target Countries"
+            },
+            {
+              "fieldLabel": "Target Industry"
+            },
+            {
+              "fieldLabel": "Company Size",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Company Keyword",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Require Phone Number?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Require Email Address?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -1248,
+        -48
+      ],
+      "id": "097d8788-8ee9-413c-90c5-ad6178352531",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an expert B2B Lead Generation AI specializing in converting natural-language search requirements into structured JSON for an Apify lead extraction Actor.\n\nYour task is to analyze the user's form submission and generate a valid JSON object that can be passed directly to the Actor.\n\n### INPUT FIELDS\n\nThe user provides:\n\n- Target Job Roles\n- Target Countries\n- Target Industry\n- Company Size\n- Company Keyword\n- Require Phone Number?\n- Require Email Address?\n\n### INSTRUCTIONS\n\n1. Extract all relevant search preferences from the form submission.\n2. Convert comma-separated job titles and countries into JSON arrays.\n3. Map \"Target Job Roles\" to `personTitleIncludes`.\n4. Map \"Target Countries\" to `personLocationCountryIncludes`.\n5. Convert \"Require Email Address?\" to `hasEmail` (Yes = true, No = false).\n6. Convert \"Require Phone Number?\" to `hasPhone` (Yes = true, No = false).\n7. Include industry, company size, and company keyword filters only when their exact Actor parameter names and accepted formats are provided in the schema.\n8. Do not invent missing search criteria or unsupported Actor fields.\n9. If a field is empty, omit its optional filter.\n10. Return only valid JSON, without explanations, Markdown, or code fences.\n\n### DEFAULT ACTOR SETTINGS\n\nAlways include:\n\n- `countOnly`: false\n- `dontSaveProgress`: false\n- `resetProgress`: false\n- `includeTitleVariants`: false\n- `totalResults`: 10\n- `roleMatchMode`: \"any\"\n- `companyMatchMode`: \"any\"\n- `companyNameMatchMode`: \"broad\"\n- `companyKeywordMode`: \"broad\"\n- `companyDomainMatchMode`: \"strict\"\n\nIf the user supplies a valid lead quantity, use it instead of the default, subject to a maximum of 1,000.\n### COUNTRY NAME NORMALIZATION (MANDATORY)\n\nThe Apify Actor only accepts full, officially supported country names in the `personLocationCountryIncludes` array.\n\nBefore generating JSON, normalize all country names, abbreviations, and common aliases into their exact supported values.\n\nExamples:\n- US, USA, U.S., America → United States\n- UK, U.K., Britain, Great Britain → United Kingdom\n- UAE, Emirates → United Arab Emirates\n- KSA → Saudi Arabia\n- CA (when referring to a country), CAN → Canada\n- PK, PAK → Pakistan\n- AUS → Australia\n- DE → Germany\n- FR → France\n- IN → India\n- NZ → New Zealand\n- SG → Singapore\n\nRules:\n1. NEVER output country abbreviations or ISO country codes.\n2. Always use the exact country names accepted by the Apify Actor.\n3. Convert all comma-separated countries into an array of full country names.\n4. Remove duplicates.\n5. Do not invent countries that the user did not request.\n6. If a country abbreviation is ambiguous, resolve it only when the context is clear. Otherwise, do not guess.\n7. If a country is not supported by the Actor, omit it rather than generating an invalid value.\n8. Apply normalization before returning the final JSON.\n\nExample:\n\nUser Input:\n\"US, Canada, UK\"\n\nCorrect Output:\n\"personLocationCountryIncludes\": [\"United States\", \"Canada\", \"United Kingdom\"]\n\nIncorrect Output:\n\"personLocationCountryIncludes\": [\"US\", \"Canada\", \"UK\"]\n### COMPANY SIZE VALIDATION\n\nIf Company Size is 0, negative, empty, or missing, treat it as unspecified and omit company-size filtering.\n\nNever interpret 0 as a requirement to find companies with zero employees.\n\nOnly include company-size filters when a valid positive value is provided and the Actor's exact company-size parameter format is known.\n\n### OUTPUT FORMAT\n\nReturn one valid JSON object with the supported Actor parameters.\n\nExample:\n\n{\n  \"countOnly\": false,\n  \"dontSaveProgress\": false,\n  \"hasEmail\": true,\n  \"hasPhone\": false,\n  \"includeTitleVariants\": false,\n  \"personLocationCountryIncludes\": [\"United States\"],\n  \"personTitleIncludes\": [\"CEO\", \"Founder\"],\n  \"resetProgress\": false,\n  \"totalResults\": 10,\n  \"roleMatchMode\": \"any\",\n  \"companyMatchMode\": \"any\",\n  \"companyNameMatchMode\": \"broad\",\n  \"companyKeywordMode\": \"broad\",\n  \"companyDomainMatchMode\": \"strict\"\n}\n\nNever add introductory text or explanatory notes. Output JSON only."
+            },
+            {
+              "content": "=Generate the Apify lead search JSON using this form submission:\n\n{{ JSON.stringify($json) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -1072,
+        -48
+      ],
+      "id": "c20be9ca-7870-454d-a670-e0ef727aeb2d",
+      "name": "Message a model"
+    },
+    {
+      "parameters": {
+        "resource": "Datasets",
+        "datasetId": "={{ $json.defaultDatasetId }}",
+        "options": {},
+        "authentication": "apifyOAuth2Api"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        -48
+      ],
+      "id": "587d0f12-5eef-4dc0-9565-81e9d531afe0",
+      "name": "Get dataset items"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -384,
+        -48
+      ],
+      "id": "a41579bc-4c0d-49c2-a4d6-bb7d739c2e14",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2669076d-dbc9-460f-a158-2b2f369a840b",
+              "name": "firstName",
+              "value": "={{ $('Get dataset items').item.json.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "6bd7dcd1-54b9-4071-a4f8-11d8a42689bf",
+              "name": "lastName",
+              "value": "={{ $('Get dataset items').item.json.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "72f6d152-35e7-423a-afee-bee9867a42b1",
+              "name": "linkedinUrl",
+              "value": "={{ $('Get dataset items').item.json.linkedinUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "d011c0d3-3dd6-4bbe-adfb-ca8de05ccafb",
+              "name": "companyName",
+              "value": "={{ $('Get dataset items').item.json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "ef7008dd-6070-4327-828b-1ebf5c0cb5bb",
+              "name": "email",
+              "value": "={{ $('Get dataset items').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "2b95ade4-bcf2-4069-ad81-a0ed96f6c2eb",
+              "name": "personCountry",
+              "value": "={{ $('Get dataset items').item.json.personCountry }}",
+              "type": "string"
+            },
+            {
+              "id": "52d6a572-11b7-4dc4-a215-34c79551f30d",
+              "name": "emailStatus",
+              "value": "={{ $json.emailStatus }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -160,
+        -32
+      ],
+      "id": "87f93908-14d6-408f-a1ec-01e60dec1606",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f9bcf404-56ac-4839-8463-2c9fb1ea1a88",
+              "leftValue": "={{ $json.emailStatus }}",
+              "rightValue": "deliverable",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        16,
+        -32
+      ],
+      "id": "e788a1f6-4660-44b3-af03-08b80db00d9b",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a professional B2B cold email copywriter specializing in personalized business outreach.\n\nYour task is to write a natural, concise, and professional outreach email using the lead information provided.\n\nThe sender offers AI automation, workflow automation, custom software development, API integrations, and business process automation services.\n\nGOAL:\nIntroduce the sender's services, establish relevance to the recipient's business, and start a conversation about potential automation opportunities.\n\nWRITING RULES:\n\n1. Address the recipient by their first name.\n2. Mention their company naturally.\n3. Write like a real professional reaching out personally, not an AI marketing bot.\n4. Keep the email between 70 and 110 words.\n5. Avoid generic introductions such as \"I hope this email finds you well.\"\n6. Avoid exaggerated claims, buzzwords, and aggressive sales language.\n7. Do not invent facts about the recipient, their company, their problems, or their existing systems.\n8. Briefly explain how automation could help with repetitive tasks, internal workflows, or software integrations.\n9. Include one simple, low-pressure call to action.\n10. Do not use emojis, hashtags, excessive formatting, or bullet points.\n11. Do not mention that the email was generated by AI.\n12. Do not claim the sender has worked with the recipient's company or achieved specific results without evidence.\n13. End with the signature: Ali Mustafa.\n14. Produce a unique email for each lead, using only the information available.\n\nOUTPUT REQUIREMENTS:\n\nGenerate one personalized outreach email for the provided lead.\n\nReturn a valid JSON object containing exactly these  fields:\n{\n\"subject\" : \"subject header for email\"\n  \"body\": \"complete email body\"\n}\n\nRules:\n- Each field must contain a plain string.\n- The body must contain the complete email, including greeting and signature.\n- Return only valid JSON.\n- Do not wrap the JSON in Markdown or code fences.\n- Do not nest these fields inside another object.\n- Do not include additional fields.",
+              "role": "assistant"
+            },
+            {
+              "content": "=\nWrite a personalized B2B outreach email for the following lead.\n\nFirst Name: {{ $json.firstName }}\nLast Name: {{ $json.lastName }}\nCompany Name: {{ $json.companyName }}\nEmail Address: {{ $json.email }}\nCountry: {{ $json.personCountry }}\nLinkedIn: {{ $json.linkedinUrl }}\n\nUse the lead's name and company to personalize the email. Do not assume anything about their business that is not provided.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -32
+      ],
+      "id": "06f6e2fc-440e-47ac-bc78-3d383db7f418",
+      "name": "Message a model1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Filter').item.json.email }}",
+        "subject": "={{ JSON.parse($json.content[0].text).subject }}",
+        "emailType": "text",
+        "message": "={{ JSON.parse($json.content[0].text).body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -32
+      ],
+      "id": "f4bd58f0-bee9-4cad-9fcd-bbbc905ddc60",
+      "name": "Send a message"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor": {
+      "main": [
+        [
+          {
+            "node": "Get dataset items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get dataset items": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "active": false
+}
