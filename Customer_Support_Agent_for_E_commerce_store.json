@@ -19,7 +19,13 @@
         -128
       ],
       "id": "f963443c-fb42-45dd-991b-398d37294193",
-      "name": "Gmail Trigger"
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "a80KvchRR7Fa894K",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -81,7 +87,14 @@
         -32
       ],
       "id": "432d0eba-71eb-4995-bf55-2247451e49b2",
-      "name": "Model"
+      "name": "Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
     },
     {
       "parameters": {
@@ -117,7 +130,14 @@
         0
       ],
       "id": "ce2c9b5f-465d-4d68-ba8d-133ac9898f6d",
-      "name": "OpenAI Chat Model"
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
     },
     {
       "parameters": {
@@ -131,8 +151,10 @@
         "triggerOn": "specificFolder",
         "folderToWatch": {
           "__rl": true,
-          "value": "YOUR_DRIVE_FOLDER_ID",
-          "mode": "id"
+          "value": "1MUXKPR26cy_H_De2oFLHVdXPjnWoA9rk",
+          "mode": "list",
+          "cachedResultName": "Customer Support",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1MUXKPR26cy_H_De2oFLHVdXPjnWoA9rk"
         },
         "event": "fileCreated",
         "options": {}
@@ -144,7 +166,13 @@
         -528
       ],
       "id": "8a008e16-3750-48c5-b4e0-20436b19b3df",
-      "name": "Google Drive Trigger"
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "iv3K16EcMF2yIX8v",
+          "name": "Google Drive account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -163,7 +191,13 @@
         -528
       ],
       "id": "6a46df5c-b9b7-481b-a113-0c708603d7bb",
-      "name": "Download file"
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "iv3K16EcMF2yIX8v",
+          "name": "Google Drive account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -176,7 +210,14 @@
         -416
       ],
       "id": "d1cb6ccc-fa1a-413f-bd8a-9eb1daf3d271",
-      "name": "Embeddings OpenAI"
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
     },
     {
       "parameters": {
@@ -203,7 +244,14 @@
         240
       ],
       "id": "e1f41f62-0fdb-4c4c-a20e-98b67c1ad58c",
-      "name": "Embeddings OpenAI1"
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
     },
     {
       "parameters": {
@@ -226,7 +274,13 @@
         144
       ],
       "id": "cf13f1b0-742d-4d33-a43a-c76c963bd5c9",
-      "name": "Vector_DB"
+      "name": "Vector_DB",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ssaZVMgcbvSiV53T",
+          "name": "Supabase account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -246,7 +300,13 @@
         -528
       ],
       "id": "549c41c6-95d4-4b7b-acc9-3b6046568e9c",
-      "name": "Vector Store"
+      "name": "Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ssaZVMgcbvSiV53T",
+          "name": "Supabase account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -285,7 +345,7 @@
     {
       "parameters": {
         "operation": "sendAndWait",
-        "sendTo": "approver@example.com",
+        "sendTo": "drippinit24@gmail.com",
         "subject": "NovaMart – Draft Approval Required",
         "message": "=Customer: {{ $('Details for Draft').first().json.From }}\n\nOriginal subject: {{ $('Details for Draft').first().json.Subject }}\n\nProposed reply:\n\n{{ $('Details for Draft').first().json.output }}",
         "approvalOptions": {
@@ -304,7 +364,14 @@
         -480
       ],
       "id": "67d599e4-47ed-485c-8c63-ece2d92d6699",
-      "name": "Human In the Loop"
+      "name": "Human In the Loop",
+      "webhookId": "6265beec-99fd-4649-8ca1-97abf5190ffc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "a80KvchRR7Fa894K",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -323,7 +390,14 @@
         -208
       ],
       "id": "58c2ea4c-f46f-4a5a-94d8-b6c385cb691d",
-      "name": "Prepare response draft"
+      "name": "Prepare response draft",
+      "webhookId": "567e2b7d-b47b-462c-84b6-d8fa8a3a5ea8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "a80KvchRR7Fa894K",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -502,7 +576,14 @@
         -320
       ],
       "id": "4d76e482-276c-4922-8aba-269a3b7a0878",
-      "name": "Reply customer"
+      "name": "Reply customer",
+      "webhookId": "7b478ff7-54c5-4c87-be95-ae51cd2c79a0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "a80KvchRR7Fa894K",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -736,5 +817,8 @@
   "staticData": null,
   "pinData": {},
   "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
   "active": false
 }
